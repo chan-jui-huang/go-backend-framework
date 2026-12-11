@@ -47,10 +47,11 @@ Create repository-standard API endpoints with thin HTTP controllers, reusable bu
    - Body input: `c.ShouldBindBodyWithJSON(reqBody)` so `response.ErrorResponse.MakeLogFields(c)` can still include the request body on failures.
    - Query input: `c.ShouldBindQuery(reqQuery)`.
    - Path params: bind or parse explicitly, and return `response.RequestValidationFailed` or `response.BadRequest` according to nearby controller behavior.
+   - When adding or replacing `response.NewErrorResponse` calls, pass `response.DebugMode(c)` as the fourth argument to follow the global `-debug` setting. Pass `false` only when the API contract requires suppressing `debug` or when the error or stack trace contains details that must stay server-side. Document the reason at the call site.
    - Validation failure pattern:
 
 ```go
-errResp := response.NewErrorResponse(response.RequestValidationFailed, errors.WithStack(err), response.MakeValidationErrorContext(err))
+errResp := response.NewErrorResponse(response.RequestValidationFailed, errors.WithStack(err), response.MakeValidationErrorContext(err), response.DebugMode(c))
 logger.Warn(errResp.Message, errResp.MakeLogFields(c)...)
 c.AbortWithStatusJSON(errResp.StatusCode(), errResp)
 return
@@ -106,6 +107,7 @@ c.JSON(http.StatusOK, response.NewResponse(data))
 - Protected routes should test missing/wrong token returns `Unauthorized` and insufficient permission returns `Forbidden`.
 - Decode `response.Response` data into the controller response DTO and assert important fields.
 - Decode failures into `response.ErrorResponse` and assert HTTP status, `Message`, `Code`, and validation `Context` when present.
+- When adding or replacing error responses, exercise a representative failure through `ResponseContextMiddleware` with debug enabled and disabled. Assert that `debug` follows the setting. For an explicit suppression, assert that `debug` is omitted even with debug enabled.
 
 11. Format and validate:
 
