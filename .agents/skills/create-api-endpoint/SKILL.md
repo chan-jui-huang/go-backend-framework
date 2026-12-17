@@ -1,6 +1,6 @@
 ---
 name: create-api-endpoint
-description: Build or modify API endpoints in this go-backend-framework repository. Use when adding controller files, request/response DTOs, Swagger annotations, canonical error messages, logging, internal/pkg business logic, routes, permissions, seed data, and controller tests for a new or changed API.
+description: Build, modify, or remove API endpoints in this go-backend-framework repository. Use when adding controller files, request/response DTOs, Swagger annotations, canonical error messages, logging, internal/pkg business logic, routes, permissions, seed data, and controller tests for a new or changed API.
 ---
 
 # Create API Endpoint
@@ -99,6 +99,7 @@ c.JSON(http.StatusOK, response.NewResponse(data))
 
 10. Write controller tests alongside the handler:
 
+- When removing an endpoint, delete tests that apply only to that endpoint. Verify that the route is absent from the registered routes and Swagger, and make a one-time HTTP request to confirm the expected response. Add a permanent regression test only if continuing to reject requests to the old path is an explicit requirement.
 - Use the high-level `internal/test` runtime and fixture abstractions instead of rebuilding app wiring by hand.
 - Inspect `internal/test/test.go` and `internal/test/runtime/runtime.go`, then choose the smallest available runtime constructor or `RuntimeOptions` setup that matches the endpoint dependencies such as HTTP routing, authentication, RDBMS migrations, ClickHouse migrations, Redis, or mocked services.
 - Reuse existing runtime fields and fixture/scenario helpers from `internal/test/fixture/**` before adding new test wiring.
