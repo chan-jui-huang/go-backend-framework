@@ -10,7 +10,6 @@ import (
 	"github.com/chan-jui-huang/go-backend-package/v2/pkg/booter"
 	_ "github.com/joho/godotenv/autoload"
 	"go.uber.org/fx"
-	"go.uber.org/fx/fxevent"
 )
 
 // @title Example API
@@ -22,9 +21,6 @@ func main() {
 
 	fx.New(
 		fx.StopTimeout(60*time.Second),
-		fx.WithLogger(func() fxevent.Logger {
-			return fxevent.NopLogger
-		}),
 		fx.Supply(booterConfig),
 		registrar.NewModule(),
 		route.NewModule(),
